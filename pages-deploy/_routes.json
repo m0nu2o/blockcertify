@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/_next/static/*",
+    "/favicon.ico",
+    "/icon-192.png",
+    "/icon-512.png",
+    "/manifest.json",
+    "/sw.js",
+    "/static/*"
+  ]
+}
