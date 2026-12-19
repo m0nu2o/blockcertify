@@ -12,7 +12,7 @@ jest.mock('../services/notificationService.js', () => ({
   createNotification: jest.fn().mockImplementation(() => Promise.resolve()),
 }));
 
-jest.mock('../services/blockchainService.js', () => ({
+jest.mock('../blockchain/blockchainService.js', () => ({
   issueCertificateOnChain: jest.fn().mockImplementation(() =>
     Promise.resolve({
       transactionHash: '0xmocktxhash',
@@ -447,7 +447,7 @@ describe('BlockCertify — Complete Subscription Lifecycle & Feature Limits', ()
 
   // TEST 11 & 12: Public verification is read-only and uses zero gas/transactions
   it('TEST 11 & 12: Public verification performs read-only checks without blockchain write transactions', async () => {
-    const { getCertificateOnChain, issueCertificateOnChain } = await import('../services/blockchainService.js');
+    const { getCertificateOnChain, issueCertificateOnChain } = await import('../blockchain/blockchainService.js');
     expect(getCertificateOnChain).toBeDefined();
 
     const onChainRecord = await getCertificateOnChain('BC-TEST');

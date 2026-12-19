@@ -15,9 +15,9 @@ import { GlassCard } from '@/components/ui/glass-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { formatDate } from '@/lib/utils';
-import { apiFetch, ApiHttpError } from '@/lib/api';
-import seedData from '@/lib/mongo-seed-data.json';
+import { formatDate } from '@/utils/utils';
+import { apiFetch, ApiHttpError } from '@/services/api';
+import seedData from '@/data/fallback-certificates.json';
 import { 
   OfficialDiplomaCanvas, 
   BlockchainAuditReceipt,

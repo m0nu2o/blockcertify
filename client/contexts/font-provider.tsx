@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { FontName, fonts } from '@/lib/themes';
+import { FontName, fonts } from '@/utils/themes';
 
 type FontContextType = {
   font: FontName;

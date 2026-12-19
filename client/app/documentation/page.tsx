@@ -1,4 +1,4 @@
-import { MarketingShell } from '@/components/marketing-shell';
+import { MarketingShell } from '@/components/layout/marketing-shell';
 import { GlassCard } from '@/components/ui/glass-card';
 
 const sections = [

@@ -1,7 +1,7 @@
 
-import { Footer } from '@/components/footer';
-import { Navbar } from '@/components/navbar';
-import { ParticleBackground } from '@/components/particle-background';
+import { Footer } from '@/components/layout/footer';
+import { Navbar } from '@/components/layout/navbar';
+import { ParticleBackground } from '@/components/marketing/particle-background';
 
 export function MarketingShell({ children }: { children: React.ReactNode }) {
   return (

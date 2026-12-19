@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Paintbrush2, X } from 'lucide-react';
 import { useThemeManager } from '@/contexts/theme-provider';
-import { themes } from '@/lib/themes';
+import { themes } from '@/utils/themes';
 import { GlassCard } from '@/components/ui/glass-card';
-import { cn } from '@/lib/utils';
+import { cn } from '@/utils/utils';
 
 export function ThemeSwitcher({
   align = 'end',

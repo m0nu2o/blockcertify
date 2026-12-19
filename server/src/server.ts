@@ -1,7 +1,7 @@
-import { connectDatabase } from './config/db.js';
+import { connectDatabase } from './database/connection.js';
 import { env } from './config/env.js';
 import { app } from './app.js';
-import { printBlockchainDiagnostics } from './services/blockchainService.js';
+import { printBlockchainDiagnostics } from './blockchain/blockchainService.js';
 
 const start = async () => {
   await connectDatabase();

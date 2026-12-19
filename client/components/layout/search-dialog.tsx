@@ -6,7 +6,7 @@ import { Search, LayoutDashboard, ShieldCheck, CreditCard, BookOpen, X, Command,
 import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { GlassCard } from '@/components/ui/glass-card';
-import { cn } from '@/lib/utils';
+import { cn } from '@/utils/utils';
 
 interface SearchDialogProps {
   open: boolean;

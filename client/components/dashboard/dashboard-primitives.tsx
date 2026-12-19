@@ -6,7 +6,7 @@ import { AlertTriangle, Inbox } from 'lucide-react';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { cn, formatNumber } from '@/lib/utils';
+import { cn, formatNumber } from '@/utils/utils';
 
 export function DashboardMetricCard({
   label,

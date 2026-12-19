@@ -1,10 +1,11 @@
 
 import { Parser } from 'json2csv';
-import ExcelJS from 'exceljs';
+import writeXlsxFile, { type Row, type Value } from 'write-excel-file/universal';
 import PDFDocument from 'pdfkit';
 import { PassThrough } from 'stream';
 import Certificate from '../models/Certificate.js';
 import AuditLog from '../models/AuditLog.js';
+import { sanitizeSpreadsheetRecord } from '../utils/sanitize.js';
 
 export const exportCertificatesCsv = async (query: Record<string, unknown> = {}) => {
   const records = await Certificate.find(query).lean();
@@ -12,31 +13,36 @@ export const exportCertificatesCsv = async (query: Record<string, unknown> = {})
     return 'certificateId,studentName,studentId,degree,course,department,institutionName,issueDate,status\n';
   }
   const parser = new Parser();
-  return parser.parse(records);
+  return parser.parse(records.map((r) => sanitizeSpreadsheetRecord(r as unknown as Record<string, unknown>)));
+};
+
+const toExcelValue = (val: unknown): Value | null => {
+  if (val === null || val === undefined) return null;
+  if (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean' || val instanceof Date) {
+    return val;
+  }
+  if (Array.isArray(val)) return JSON.stringify(val);
+  return String(val);
 };
 
 export const exportCertificatesExcel = async (query: Record<string, unknown> = {}) => {
   const records = await Certificate.find(query).lean();
-  const workbook = new ExcelJS.Workbook();
-  const worksheet = workbook.addWorksheet('Certificates');
+  let rows: Row[];
 
   if (records.length > 0) {
     const headers = Object.keys(records[0]).filter((k) => k !== '_id' && k !== '__v');
-    worksheet.columns = headers.map((header) => ({ header, key: header }));
-
-    records.forEach((record) => {
-      worksheet.addRow(record);
-    });
-  } else {
-    worksheet.columns = [
-      { header: 'certificateId', key: 'certificateId' },
-      { header: 'studentName', key: 'studentName' },
-      { header: 'degree', key: 'degree' },
-      { header: 'status', key: 'status' },
+    rows = [
+      headers,
+      ...records.map((record) => {
+        const sanitized = sanitizeSpreadsheetRecord(record as unknown as Record<string, unknown>);
+        return headers.map((header) => toExcelValue(sanitized[header]));
+      }),
     ];
+  } else {
+    rows = [['certificateId', 'studentName', 'degree', 'status']];
   }
 
-  return Buffer.from(await workbook.xlsx.writeBuffer());
+  return Buffer.from(await writeXlsxFile(rows, { sheet: 'Certificates' }).toArrayBuffer());
 };
 
 export const exportCertificatesPdf = async (query: Record<string, unknown> = {}) => {
@@ -68,7 +74,7 @@ export const exportAuditLogsCsv = async (query: Record<string, unknown> = {}) =>
     return 'createdAt,actorEmail,action,severity\n';
   }
   const parser = new Parser();
-  return parser.parse(records);
+  return parser.parse(records.map((r) => sanitizeSpreadsheetRecord(r as unknown as Record<string, unknown>)));
 };
 
 export const exportAuditLogsPdf = async (query: Record<string, unknown> = {}) => {

@@ -3,14 +3,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { DashboardShell } from '@/components/dashboard-shell';
+import { DashboardShell } from '@/components/layout/dashboard-shell';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Badge } from '@/components/ui/badge';
 import { User, Mail, Shield, KeyRound, Building, CheckCircle2, Camera, Trash2, QrCode, Copy, Check } from 'lucide-react';
 import { toast } from 'sonner';
-import { getSubscriptionTier, SubscriptionTier } from '@/lib/subscription';
-import { getAvatar, setAvatar, removeAvatar } from '@/lib/db';
-import { apiFetch } from '@/lib/api';
+import { getSubscriptionTier, SubscriptionTier } from '@/services/subscription';
+import { getAvatar, setAvatar, removeAvatar } from '@/services/avatar-storage';
+import { apiFetch } from '@/services/api';
 
 const roleLabels = {
   admin: 'Platform Administrator',

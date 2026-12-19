@@ -16,7 +16,7 @@ jest.mock('../models/VerificationLog.js', () => ({
   default: { create: jest.fn() },
 }));
 
-jest.mock('../services/blockchainService.js', () => ({
+jest.mock('../blockchain/blockchainService.js', () => ({
   issueCertificateOnChain: jest.fn(),
   revokeCertificateOnChain: jest.fn(),
   updateCertificateOnChain: jest.fn(),
@@ -26,7 +26,7 @@ jest.mock('../services/blockchainService.js', () => ({
 import Certificate from '../models/Certificate.js';
 import BlockchainTransaction from '../models/BlockchainTransaction.js';
 import VerificationLog from '../models/VerificationLog.js';
-import { getCertificateOnChain } from '../services/blockchainService.js';
+import { getCertificateOnChain } from '../blockchain/blockchainService.js';
 import { verifyByCertificateId } from '../services/certificateService.js';
 
 describe('verifyByCertificateId', () => {

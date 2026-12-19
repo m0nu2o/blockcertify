@@ -1,40 +1,45 @@
-# PowerShell script to package BlockCertify project into a clean zip archive
+# PowerShell script to package BlockCertify into a clean, secret-free zip archive
 
 $sourceDir = $PSScriptRoot | Split-Path -Parent
-$zipName = "BlockCertify_v1.0.0.zip"
-$outputPath = Join-Path $sourceDir $zipName
-$stageDir = Join-Path $env:TEMP "BlockCertify_Stage"
+$outerDir = $sourceDir | Split-Path -Parent
+$zipName = "BlockCertify-Clean.zip"
+$outputPath = Join-Path $outerDir $zipName
+$stageDir = Join-Path $env:TEMP ("BlockCertify_Stage_" + [guid]::NewGuid().ToString("N"))
+$stageRoot = Join-Path $stageDir "BlockCertify"
 
-Write-Host "Creating zip package: $outputPath" -ForegroundColor Cyan
+Write-Host "Creating clean zip package: $outputPath" -ForegroundColor Cyan
 
-if (Test-Path $stageDir) {
-    Remove-Item -Path $stageDir -Recurse -Force -ErrorAction SilentlyContinue
-}
+New-Item -ItemType Directory -Path $stageRoot -Force | Out-Null
 
-New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+$excludedDirRegex = '\\(node_modules|\.next|\.open-next|dist|\.git|\.cache|\.wrangler|\.vercel|coverage|artifacts|cache|typechain-types|uploads)\\'
 
-$items = Get-ChildItem -Path $sourceDir -Recurse -File | Where-Object {
-    $_.FullName -notmatch '\\(node_modules|\.next|dist|\.git|\.cache)\\' -and
-    $_.Name -ne "BlockCertify_v1.0.0.zip" -and
-    $_.Extension -ne ".zip"
+$items = Get-ChildItem -Path $sourceDir -Recurse -File -Force | Where-Object {
+    $full = $_.FullName
+    $name = $_.Name
+    if ($full -match $excludedDirRegex) { return $false }
+    if ($_.Extension -in @('.zip', '.tsbuildinfo', '.log', '.err', '.out', '.cfg')) { return $false }
+    if ($name -eq 'mongodb-dump.json') { return $false }
+    # Exclude real environment secrets while keeping .env.example templates
+    if ($name -match '^\.env' -and $name -ne '.env.example') { return $false }
+    return $true
 }
 
 foreach ($item in $items) {
     $relPath = $item.FullName.Substring($sourceDir.Length + 1)
-    $destFile = Join-Path $stageDir $relPath
+    $destFile = Join-Path $stageRoot $relPath
     $destDir = [System.IO.Path]::GetDirectoryName($destFile)
     if (-not (Test-Path $destDir)) {
         New-Item -ItemType Directory -Path $destDir -Force | Out-Null
     }
-    Copy-Item -Path $item.FullName -Destination $destFile -Force
+    Copy-Item -LiteralPath $item.FullName -Destination $destFile -Force
 }
 
 if (Test-Path $outputPath) {
-    Remove-Item -Path $outputPath -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $outputPath -Force
 }
 
-Compress-Archive -Path "$stageDir\*" -DestinationPath $outputPath -CompressionLevel Optimal -Force
-
+Compress-Archive -Path $stageRoot -DestinationPath $outputPath -CompressionLevel Optimal -Force
 Remove-Item -Path $stageDir -Recurse -Force -ErrorAction SilentlyContinue
 
-Write-Host "Zip package created successfully: $outputPath" -ForegroundColor Green
+$sizeMB = [math]::Round((Get-Item $outputPath).Length / 1MB, 2)
+Write-Host "Clean zip created: $outputPath ($sizeMB MB, $($items.Count) files)" -ForegroundColor Green

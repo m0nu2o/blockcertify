@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { Activity, AlertTriangle, ShieldCheck, TrendingUp, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
-import { DashboardShell } from '@/components/dashboard-shell';
+import { DashboardShell } from '@/components/layout/dashboard-shell';
 import {
   DashboardMetricCard,
   DashboardSection,
@@ -17,8 +17,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/ui/glass-card';
 import { BulkCertificateUploadForm } from '@/components/forms/bulk-certificate-upload-form';
-import { apiFetch } from '@/lib/api';
-import { formatNumber, cn } from '@/lib/utils';
+import { apiFetch } from '@/services/api';
+import { formatNumber, cn } from '@/utils/utils';
 
 type ApiResponse<T> = { success: boolean; message: string; data: T };
 

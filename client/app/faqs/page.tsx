@@ -1,7 +1,7 @@
 
-import { MarketingShell } from '@/components/marketing-shell';
-import { FAQList } from '@/components/faq-list';
-import { SectionTitle } from '@/components/section-title';
+import { MarketingShell } from '@/components/layout/marketing-shell';
+import { FAQList } from '@/components/marketing/faq-list';
+import { SectionTitle } from '@/components/marketing/section-title';
 
 const faqs = [
   { q: 'Does verification require MetaMask?', a: 'No. Public verification is server-assisted and does not require wallet access from the verifier.' },

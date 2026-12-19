@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@/utils/utils';
 
 export function GlassCard({ className, children, onClick }: { className?: string; children: React.ReactNode; onClick?: () => void }) {
   const isClickable = !!onClick;

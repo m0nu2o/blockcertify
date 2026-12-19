@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { createStudent, listStudents, getStudentById } from '../controllers/studentController.js';
-import { authenticate, authorize } from '../middlewares/auth.js';
+import { authenticate, authorize } from '../middleware/auth.js';
 
 const router = Router();
 

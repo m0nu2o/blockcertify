@@ -67,7 +67,7 @@ jest.mock('../services/ipfsService.js', () => ({
   pinJsonToIpfs: jest.fn(),
 }));
 
-jest.mock('../services/blockchainService.js', () => ({
+jest.mock('../blockchain/blockchainService.js', () => ({
   issueCertificateOnChain: jest.fn(),
   revokeCertificateOnChain: jest.fn(),
   updateCertificateOnChain: jest.fn(),
@@ -91,7 +91,7 @@ import Institution from '../models/Institution.js';
 import Student from '../models/Student.js';
 import Certificate from '../models/Certificate.js';
 import { pinFileToIpfs, pinJsonToIpfs } from '../services/ipfsService.js';
-import { issueCertificateOnChain } from '../services/blockchainService.js';
+import { issueCertificateOnChain } from '../blockchain/blockchainService.js';
 import { sendEmail } from '../services/emailService.js';
 import { register, resetPassword } from '../controllers/authController.js';
 import {

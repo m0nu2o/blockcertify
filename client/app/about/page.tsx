@@ -1,6 +1,6 @@
 
-import { MarketingShell } from '@/components/marketing-shell';
-import { SectionTitle } from '@/components/section-title';
+import { MarketingShell } from '@/components/layout/marketing-shell';
+import { SectionTitle } from '@/components/marketing/section-title';
 import { GlassCard } from '@/components/ui/glass-card';
 
 export default function AboutPage() {

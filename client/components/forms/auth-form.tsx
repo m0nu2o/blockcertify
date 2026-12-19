@@ -12,7 +12,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { GlassCard } from '@/components/ui/glass-card';
-import { apiFetch } from '@/lib/api';
+import { apiFetch } from '@/services/api';
 
 const loginSchema = z.object({
   email: z.string().trim().email('Please enter a valid email address'),

@@ -1,8 +1,8 @@
 
 import { Suspense } from 'react';
-import { MarketingShell } from '@/components/marketing-shell';
-import { VerificationWidget } from '@/components/verification-widget';
-import { SectionTitle } from '@/components/section-title';
+import { MarketingShell } from '@/components/layout/marketing-shell';
+import { VerificationWidget } from '@/components/verification/verification-widget';
+import { SectionTitle } from '@/components/marketing/section-title';
 
 export default function VerifyPage() {
   return (

@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { MarketingShell } from '@/components/marketing-shell';
-import { SectionTitle } from '@/components/section-title';
+import { MarketingShell } from '@/components/layout/marketing-shell';
+import { SectionTitle } from '@/components/marketing/section-title';
 import { GlassCard } from '@/components/ui/glass-card';
-import { apiFetch } from '@/lib/api';
-import { formatDate } from '@/lib/utils';
+import { apiFetch } from '@/services/api';
+import { formatDate } from '@/utils/utils';
 import { ShieldCheck, ArrowRight, Activity } from 'lucide-react';
 import Link from 'next/link';
 

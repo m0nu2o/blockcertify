@@ -6,9 +6,9 @@ import { useDropzone } from 'react-dropzone';
 import { UploadCloud, FileText, X, Copy, Check, FileSpreadsheet, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/ui/glass-card';
-import { buildUploadHeaders, API_URL } from '@/lib/api';
-import { getSubscriptionTier, SubscriptionTier } from '@/lib/subscription';
-import { cn } from '@/lib/utils';
+import { buildUploadHeaders, API_URL } from '@/services/api';
+import { getSubscriptionTier, SubscriptionTier } from '@/services/subscription';
+import { cn } from '@/utils/utils';
 
 type BulkRow = { studentId: string; studentName: string };
 

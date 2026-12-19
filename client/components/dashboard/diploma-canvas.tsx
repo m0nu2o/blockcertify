@@ -19,7 +19,7 @@ import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { QRCodeSVG } from 'qrcode.react';
 import { toast } from 'sonner';
-import { formatDate } from '@/lib/utils';
+import { formatDate } from '@/utils/utils';
 import type { Certificate } from '@/types';
 
 export interface ElementStyle {

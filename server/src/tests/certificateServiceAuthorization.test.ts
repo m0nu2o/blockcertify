@@ -26,7 +26,7 @@ jest.mock('../models/BlockchainTransaction.js', () => ({
   default: { create: jest.fn(), findOne: jest.fn() },
 }));
 
-jest.mock('../services/blockchainService.js', () => ({
+jest.mock('../blockchain/blockchainService.js', () => ({
   issueCertificateOnChain: jest.fn(),
   revokeCertificateOnChain: jest.fn(),
   updateCertificateOnChain: jest.fn(),
@@ -48,7 +48,7 @@ jest.mock('../services/emailService.js', () => ({
 
 import Certificate from '../models/Certificate.js';
 import User from '../models/User.js';
-import { revokeCertificateOnChain, updateCertificateOnChain } from '../services/blockchainService.js';
+import { revokeCertificateOnChain, updateCertificateOnChain } from '../blockchain/blockchainService.js';
 import { revokeCertificate, updateCertificate } from '../services/certificateService.js';
 
 describe('certificate service authorization', () => {

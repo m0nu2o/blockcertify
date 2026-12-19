@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk, Outfit, Plus_Jakarta_Sans, Bricolage_Grotesque, Syne, Playfair_Display } from 'next/font/google';
 import './globals.css';
-import { Providers } from '@/components/providers';
-import { LenisProvider } from '@/components/lenis-provider';
+import { Providers } from '@/components/providers/providers';
+import { LenisProvider } from '@/components/providers/lenis-provider';
 import { FontProvider } from '@/contexts/font-provider';
 import { LanguageProvider } from '@/contexts/language-provider';
 

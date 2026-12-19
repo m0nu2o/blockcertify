@@ -28,14 +28,14 @@ import {
 } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 import { toast } from 'sonner';
-import { SettingsDropdown } from '@/components/settings-dropdown';
+import { SettingsDropdown } from '@/components/layout/settings-dropdown';
 import { useWeb3 } from '@/components/providers/web3-provider';
 import { NotificationDropdown } from '@/components/dashboard/notification-dropdown';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
-import { getAvatar } from '@/lib/db';
+import { cn } from '@/utils/utils';
+import { getAvatar } from '@/services/avatar-storage';
 
 const workspaceNavigation = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, roles: ['admin', 'institution', 'student'] },

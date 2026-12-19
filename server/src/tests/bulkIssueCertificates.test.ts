@@ -31,7 +31,7 @@ jest.mock('../services/ipfsService.js', () => ({
   pinJsonToIpfs: jest.fn(),
 }));
 
-jest.mock('../services/blockchainService.js', () => ({
+jest.mock('../blockchain/blockchainService.js', () => ({
   issueCertificateOnChain: jest.fn(),
   revokeCertificateOnChain: jest.fn(),
   updateCertificateOnChain: jest.fn(),
@@ -52,7 +52,7 @@ import Certificate from '../models/Certificate.js';
 import BlockchainTransaction from '../models/BlockchainTransaction.js';
 import User from '../models/User.js';
 import { pinFileToIpfs, pinJsonToIpfs } from '../services/ipfsService.js';
-import { issueCertificateOnChain } from '../services/blockchainService.js';
+import { issueCertificateOnChain } from '../blockchain/blockchainService.js';
 import { sendEmail } from '../services/emailService.js';
 import { bulkIssueCertificates } from '../services/certificateService.js';
 

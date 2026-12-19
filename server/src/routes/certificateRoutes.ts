@@ -12,9 +12,9 @@ import {
   exportAuditLogsController,
   revokeBulkController,
 } from '../controllers/certificateController.js';
-import { authenticate, authorize } from '../middlewares/auth.js';
-import { upload, uploadCsv } from '../middlewares/upload.js';
-import { sensitiveOperationsLimiter } from '../middlewares/rateLimiter.js';
+import { authenticate, authorize } from '../middleware/auth.js';
+import { upload, uploadCsv } from '../middleware/upload.js';
+import { sensitiveOperationsLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
 

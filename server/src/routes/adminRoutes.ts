@@ -15,7 +15,7 @@ import {
   approveAdminSubscription,
   rejectAdminSubscription,
 } from '../controllers/adminController.js';
-import { authenticate, authorize } from '../middlewares/auth.js';
+import { authenticate, authorize } from '../middleware/auth.js';
 import { getSettings } from '../controllers/settingsController.js';
 
 const router = Router();

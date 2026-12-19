@@ -35,6 +35,10 @@
     "ws": "^8.21.1",
     "postcss": "^8.5.1",
     "elliptic": "^6.5.7",
-    "cookie": "^0.7.2"
+    "cookie": "^0.7.2",
+    "qs": "^6.17.2",
+    "brace-expansion": "^1.1.22",
+    "unzipper": "^0.12.5",
+    "terser": "^5.51.4"
   }
 }

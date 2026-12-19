@@ -10,43 +10,7 @@ import { bulkIssueCertificates, CertificateUpdateInput, issueCertificate, revoke
 import { exportCertificatesCsv, exportCertificatesExcel, exportCertificatesPdf, exportAuditLogsCsv, exportAuditLogsPdf } from '../services/exportService.js';
 import { buildCertificateAccessQuery, assertCertificateAccess, resolveAuthorizedInstitutionId } from '../utils/authorization.js';
 import { ApiError } from '../utils/ApiError.js';
-
-const issueSchema = z.object({
-  studentName: z.string().min(1, 'Student name is required'),
-  studentId: z.string().min(1, 'Student ID is required'),
-  email: z.string().email('Invalid email address'),
-  degree: z.string().min(1, 'Degree / Grade is required'),
-  course: z.string().min(1, 'Course is required'),
-  department: z.string().min(1, 'Department is required'),
-  institutionId: z.string().optional().default(''),
-  institutionName: z.string().optional().default(''),
-  graduationYear: z.coerce.number(),
-  issueDate: z.string(),
-  expiryDate: z.string().optional().or(z.literal('')),
-});
-
-const listQuerySchema = z.object({
-  page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(100).default(10),
-  search: z.string().optional().default(''),
-  status: z.string().optional().default(''),
-});
-
-const updateCertificateSchema = z
-  .object({
-    degree: z.string().min(2).optional(),
-    course: z.string().min(2).optional(),
-    department: z.string().min(2).optional(),
-    graduationYear: z.coerce.number().int().positive().optional(),
-    expiryDate: z
-      .string()
-      .trim()
-      .refine((value) => !Number.isNaN(Date.parse(value)), 'Invalid expiryDate')
-      .optional(),
-    tags: z.array(z.string().trim().min(1)).max(20).optional(),
-  })
-  .strict()
-  .refine((value) => Object.keys(value).length > 0, 'At least one updatable field is required');
+import { issueSchema, listQuerySchema, updateCertificateSchema } from '../validators/certificateValidator.js';
 
 const assertNoForbiddenKeys = (value: unknown, path = 'body') => {
   if (value === null || typeof value !== 'object') {
@@ -79,6 +43,11 @@ export const createCertificate = asyncHandler(async (req: Request, res: Response
 
   let pdfBuffer = req.file?.buffer;
   let pdfFileName = req.file?.originalname || `${body.studentId || 'certificate'}.pdf`;
+
+  // Verify actual PDF magic bytes instead of trusting client-supplied MIME header
+  if (pdfBuffer && pdfBuffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+    throw new ApiError(400, 'Uploaded file is not a valid PDF document');
+  }
 
   if (!pdfBuffer) {
     const certificateId = (body as any).certificateId || `BC-${uuidv4().slice(0, 8).toUpperCase()}`;
@@ -206,6 +175,9 @@ export const updateCertificateController = asyncHandler(async (req: Request, res
 
 export const exportCertificatesController = asyncHandler(async (req: Request, res: Response) => {
   const type = String(req.params.type);
+  if (type !== 'csv' && type !== 'xlsx' && type !== 'pdf') {
+    throw new ApiError(400, 'Unsupported export format. Use csv, xlsx, or pdf.');
+  }
   const accessQuery = await buildCertificateAccessQuery(req.user);
   if (type === 'csv') {
     const csv = await exportCertificatesCsv(accessQuery);
@@ -229,6 +201,7 @@ export const approveCertificateController = asyncHandler(async (req: Request, re
   const certificate = await approveCertificate({
     id: String(req.params.id),
     actorId: req.user!._id,
+    actor: req.user,
   });
 
   await createAuditLog({
@@ -249,6 +222,9 @@ export const exportAuditLogsController = asyncHandler(async (req: Request, res: 
     throw new ApiError(403, 'Audit log export is restricted to administrators');
   }
   const type = String(req.params.type);
+  if (type !== 'csv' && type !== 'pdf') {
+    throw new ApiError(400, 'Unsupported export format. Use csv or pdf.');
+  }
   if (type === 'csv') {
     const csv = await exportAuditLogsCsv({});
     res.setHeader('Content-Type', 'text/csv');
@@ -261,16 +237,13 @@ export const exportAuditLogsController = asyncHandler(async (req: Request, res: 
   return res.send(pdf);
 });
 
+const revokeBulkSchema = z.object({
+  certificateIds: z.array(z.string().trim().min(4)).min(1, 'certificateIds array is required').max(50),
+  reason: z.string().trim().min(5, 'Reason must be at least 5 characters').max(500),
+});
+
 export const revokeBulkController = asyncHandler(async (req: Request, res: Response) => {
-  const { certificateIds, reason } = req.body;
-  
-  if (!Array.isArray(certificateIds) || certificateIds.length === 0) {
-    throw new ApiError(400, 'certificateIds array is required');
-  }
-  
-  if (!reason || typeof reason !== 'string') {
-    throw new ApiError(400, 'reason is required');
-  }
+  const { certificateIds, reason } = revokeBulkSchema.parse(req.body);
 
   const results = await revokeBulk({ certificateIds, reason, actor: req.user });
 

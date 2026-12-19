@@ -16,13 +16,14 @@ import {
   revokeCertificateOnChain,
   updateCertificateOnChain,
   getCertificateOnChain,
-} from './blockchainService.js';
+} from '../blockchain/blockchainService.js';
 import { pinFileToIpfs, pinJsonToIpfs } from './ipfsService.js';
 import { createNotification } from './notificationService.js';
 import { sendEmail } from './emailService.js';
 import { ApiError } from '../utils/ApiError.js';
 import { assertCertificateAccess, resolveAuthorizedInstitutionId } from '../utils/authorization.js';
 import { getEffectiveInstitutionTier } from './subscriptionService.js';
+import { escapeHtml, stripHeaderCrLf } from '../utils/sanitize.js';
 
 export type CertificateUpdateInput = {
   degree?: string;
@@ -598,7 +599,7 @@ export const issueCertificate = async ({
         chainId: certificate.chainId,
         contractAddress: process.env.ETH_CONTRACT_ADDRESS,
         transactionHash: chainResult.transactionHash,
-        blockNumber: chainResult.blockNumber,
+        blockNumber: chainResult.blockNumber ?? undefined,
         gasUsed: chainResult.gasUsed,
         walletAddress: chainResult.walletAddress,
         status: 'confirmed',
@@ -627,9 +628,9 @@ export const issueCertificate = async ({
       }
 
       await sendEmail({
-        to: payload.email,
-        subject: `Certificate issued: ${certificate.certificateId}`,
-        html: `<p>Hello ${payload.studentName},</p><p>Your certificate has been issued by ${payload.institutionName}.</p><p>Certificate ID: <strong>${certificate.certificateId}</strong></p><p>Verification link: <a href="${verificationUrl}">${verificationUrl}</a></p>`,
+        to: stripHeaderCrLf(payload.email),
+        subject: `Certificate issued: ${stripHeaderCrLf(certificate.certificateId)}`,
+        html: `<p>Hello ${escapeHtml(payload.studentName)},</p><p>Your certificate has been issued by ${escapeHtml(payload.institutionName)}.</p><p>Certificate ID: <strong>${escapeHtml(certificate.certificateId)}</strong></p><p>Verification link: <a href="${escapeHtml(verificationUrl)}">${escapeHtml(verificationUrl)}</a></p>`,
       });
     } catch (chainErr: unknown) {
       certificate.status = 'failed';
@@ -664,9 +665,11 @@ export const issueCertificate = async ({
 export const approveCertificate = async ({
   id,
   actorId,
+  actor,
 }: {
   id: string;
   actorId: string;
+  actor?: Express.Request['user'];
 }) => {
   const certificate = await Certificate.findOne({
     $or: [
@@ -679,9 +682,27 @@ export const approveCertificate = async ({
     throw new ApiError(400, 'Certificate is not pending approval');
   }
 
+  // Enforce strict tenant ownership when called through an authenticated request
+  if (actor) {
+    await assertCertificateAccess(actor, certificate);
+  }
+
   const institution = await Institution.findById(certificate.institution);
   if (!institution) throw new ApiError(404, 'Institution not found');
+
+  // Resolve actor role from database before checking institution approval / quota
+  let actorRole: string | undefined = actor?.role;
+  try {
+    const actorUser = await User.findById(actorId);
+    if (actorUser) actorRole = actorUser.role;
+  } catch {
+    // ignore
+  }
+
   if (institution.status !== 'approved') {
+    if (actorRole !== 'admin') {
+      throw new ApiError(403, 'Institution must be approved by an administrator before approving certificates');
+    }
     institution.status = 'approved';
     await institution.save();
   }
@@ -724,15 +745,6 @@ export const approveCertificate = async ({
       degree: certificate.degree,
       course: certificate.course,
     }));
-  }
-
-  // Resolve actor role from database to determine admin bypass
-  let actorRole: string | undefined;
-  try {
-    const actorUser = await User.findById(actorId);
-    if (actorUser) actorRole = actorUser.role;
-  } catch {
-    // ignore
   }
 
   // Quota enforcement (ADMIN bypasses all limits)
@@ -790,7 +802,7 @@ export const approveCertificate = async ({
         chainId: certificate.chainId,
         contractAddress: process.env.ETH_CONTRACT_ADDRESS,
         transactionHash: chainResult.transactionHash,
-        blockNumber: chainResult.blockNumber,
+        blockNumber: chainResult.blockNumber ?? undefined,
         gasUsed: chainResult.gasUsed,
         walletAddress: chainResult.walletAddress,
         status: 'confirmed',
@@ -826,9 +838,9 @@ export const approveCertificate = async ({
     const clientBase = (process.env.PUBLIC_VERIFY_URL || (process.env.CLIENT_URL && !process.env.CLIENT_URL.includes('localhost') ? process.env.CLIENT_URL : '') || 'https://blockcertify.pages.dev').replace(/\/$/, '');
     const publicCertUrl = `${clientBase}/certificate/${certificate.certificateId}`;
     await sendEmail({
-      to: certificate.email || '',
-      subject: `Certificate issued: ${certificate.certificateId}`,
-      html: `<p>Hello ${certificate.studentName},</p><p>Your certificate has been issued by ${certificate.institutionName}.</p><p>Certificate ID: <strong>${certificate.certificateId}</strong></p><p>Public Verification link: <a href="${publicCertUrl}">${publicCertUrl}</a></p>`,
+      to: stripHeaderCrLf(certificate.email || ''),
+      subject: `Certificate issued: ${stripHeaderCrLf(certificate.certificateId)}`,
+      html: `<p>Hello ${escapeHtml(certificate.studentName)},</p><p>Your certificate has been issued by ${escapeHtml(certificate.institutionName)}.</p><p>Certificate ID: <strong>${escapeHtml(certificate.certificateId)}</strong></p><p>Public Verification link: <a href="${escapeHtml(publicCertUrl)}">${escapeHtml(publicCertUrl)}</a></p>`,
     });
 
     return certificate;
@@ -1175,7 +1187,7 @@ export const revokeCertificate = async ({
     chainId: chainResult.chainId || '31337',
     contractAddress: process.env.ETH_CONTRACT_ADDRESS,
     transactionHash: chainResult.transactionHash,
-    blockNumber: chainResult.blockNumber,
+    blockNumber: chainResult.blockNumber ?? undefined,
     gasUsed: chainResult.gasUsed,
     status: 'confirmed',
     payload: { certificateId, reason },
@@ -1264,7 +1276,7 @@ export const updateCertificate = async ({
     chainId: chainResult.chainId || '31337',
     contractAddress: process.env.ETH_CONTRACT_ADDRESS,
     transactionHash: chainResult.transactionHash,
-    blockNumber: chainResult.blockNumber,
+    blockNumber: chainResult.blockNumber ?? undefined,
     gasUsed: chainResult.gasUsed,
     status: 'confirmed',
     payload: { certificateId, updates: metadataPayload },

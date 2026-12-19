@@ -1,7 +1,7 @@
 
 import { Router } from 'express';
 import { forgotPassword, login, me, register, resetPassword, updateSubscription } from '../controllers/authController.js';
-import { authenticate } from '../middlewares/auth.js';
+import { authenticate } from '../middleware/auth.js';
 
 const router = Router();
 

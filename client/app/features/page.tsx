@@ -2,9 +2,9 @@
 "use client";
 
 import { LucideIcon, BellRing, Blocks, FileCheck2, FileSpreadsheet, Globe2, Languages, Search, ShieldCheck, Smartphone } from 'lucide-react';
-import { MarketingShell } from '@/components/marketing-shell';
-import { SectionTitle } from '@/components/section-title';
-import { FeatureCard } from '@/components/feature-card';
+import { MarketingShell } from '@/components/layout/marketing-shell';
+import { SectionTitle } from '@/components/marketing/section-title';
+import { FeatureCard } from '@/components/marketing/feature-card';
 
 type FeatureItem = [LucideIcon, string, string];
 

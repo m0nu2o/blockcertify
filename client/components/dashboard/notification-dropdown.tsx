@@ -7,10 +7,10 @@ import {
 } from 'lucide-react';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Button } from '@/components/ui/button';
-import { cn, formatDate } from '@/lib/utils';
+import { cn, formatDate } from '@/utils/utils';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useSession } from 'next-auth/react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch } from '@/services/api';
 
 type NotificationItem = {
   _id: string;

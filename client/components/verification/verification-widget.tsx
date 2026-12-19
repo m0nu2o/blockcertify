@@ -10,8 +10,8 @@ import { BadgeCheck, Ban, Layers, Link2, LoaderCircle, QrCode, Search, ShieldChe
 import { GlassCard } from '@/components/ui/glass-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { formatDate } from '@/lib/utils';
-import { apiFetch } from '@/lib/api';
+import { formatDate } from '@/utils/utils';
+import { apiFetch } from '@/services/api';
 import { 
   OfficialDiplomaCanvas, 
   BlockchainAuditReceipt,
@@ -23,7 +23,7 @@ import {
   TemplateConfig 
 } from '@/components/dashboard/diploma-canvas';
 
-const QRScanner = dynamic(() => import('@/components/qr-scanner').then((mod) => mod.QRScanner), { ssr: false });
+const QRScanner = dynamic(() => import('@/components/verification/qr-scanner').then((mod) => mod.QRScanner), { ssr: false });
 
 type VerifyMode = 'id' | 'hash' | 'transaction' | 'qr' | 'bulk';
 

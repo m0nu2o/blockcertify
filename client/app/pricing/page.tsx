@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { MarketingShell } from '@/components/marketing-shell';
+import { MarketingShell } from '@/components/layout/marketing-shell';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -15,7 +15,7 @@ import {
   cancelSubscriptionPlan,
   SubscriptionTier,
   PendingSubscriptionRequest,
-} from '@/lib/subscription';
+} from '@/services/subscription';
 
 const tiers = [
   { 

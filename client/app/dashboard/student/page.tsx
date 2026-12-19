@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { Award, Check, ChevronRight, Copy, QrCode, Share2, ShieldCheck, Eye, Download, BadgeCheck } from 'lucide-react';
-import { DashboardShell } from '@/components/dashboard-shell';
+import { DashboardShell } from '@/components/layout/dashboard-shell';
 import {
   DashboardMetricCard,
   DashboardSection,
@@ -15,8 +15,8 @@ import {
 } from '@/components/dashboard/dashboard-primitives';
 import { CertificateDetailModal } from '@/components/dashboard/certificate-detail-modal';
 import { Button } from '@/components/ui/button';
-import { apiFetch } from '@/lib/api';
-import { formatDate, formatNumber } from '@/lib/utils';
+import { apiFetch } from '@/services/api';
+import { formatDate, formatNumber } from '@/utils/utils';
 import type { Certificate } from '@/types';
 import { toast } from 'sonner';
 

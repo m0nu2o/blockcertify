@@ -11,7 +11,7 @@ import morgan from 'morgan';
 import path from 'path';
 import xssClean from 'xss-clean';
 import { env } from './config/env.js';
-import { authRateLimiter, globalRateLimiter, verificationRateLimiter } from './middlewares/rateLimiter.js';
+import { authRateLimiter, globalRateLimiter, verificationRateLimiter } from './middleware/rateLimiter.js';
 import authRoutes from './routes/authRoutes.js';
 import certificateRoutes from './routes/certificateRoutes.js';
 import verificationRoutes from './routes/verificationRoutes.js';
@@ -21,7 +21,8 @@ import notificationRoutes from './routes/notificationRoutes.js';
 import explorerRoutes from './routes/explorerRoutes.js';
 import studentRoutes from './routes/studentRoutes.js';
 import subscriptionRoutes from './routes/subscriptionRoutes.js';
-import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { escapeHtml, stripHeaderCrLf } from './utils/sanitize.js';
 
 export const app = express();
 app.set('trust proxy', 1);
@@ -71,13 +72,19 @@ app.use(morgan('dev'));
 // PINATA_JWT was not configured (see server/src/services/ipfsService.ts).
 app.use('/files', (req, res, next) => {
   res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'");
+  const origin = req.headers.origin;
+  if (origin && allowedOrigins.some((o) => (typeof o === 'string' ? o === origin : (o as RegExp).test(origin)))) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
   if (req.path.endsWith('.pdf')) {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'inline');
   }
   next();
-}, express.static(path.join(process.cwd(), 'uploads')));
+}, express.static(path.join(process.cwd(), 'uploads'), { dotfiles: 'deny' }));
 
 app.get('/api/health', (_req, res) => res.json({ success: true, message: 'BlockCertify API healthy' }));
 
@@ -97,7 +104,7 @@ app.use((req, _res, next) => {
 
 app.get('/api/health/blockchain', async (_req, res) => {
   try {
-    const { getBlockchainHealth } = await import('./services/blockchainService.js');
+    const { getBlockchainHealth } = await import('./blockchain/blockchainService.js');
     const health = await getBlockchainHealth();
     const status = health.available ? 200 : 503;
     res.status(status).json({ success: health.available, ...health });
@@ -105,19 +112,15 @@ app.get('/api/health/blockchain', async (_req, res) => {
     res.status(503).json({ success: false, available: false, error: (err as Error)?.message || 'Unknown error' });
   }
 });
-app.get('/api/health/email', async (req, res) => {
+app.get('/api/health/email', async (_req, res) => {
   try {
     const { verifyEmailConfig } = await import('./services/emailService.js');
-    const sendTest = req.query.sendTest === 'true';
-    const testRecipient = typeof req.query.to === 'string' ? req.query.to : undefined;
-    const report = await verifyEmailConfig({ sendTest, testRecipient });
+    // Public health probe never sends test emails (prevents open SMTP relay abuse)
+    const report = await verifyEmailConfig({ sendTest: false });
     const status = report.connected ? 200 : 503;
-    res.status(status).json(report);
-  } catch (err: unknown) {
-    res.status(503).json({
-      connected: false,
-      error: (err as Error)?.message || String(err),
-    });
+    res.status(status).json({ success: report.connected, connected: report.connected });
+  } catch {
+    res.status(503).json({ success: false, connected: false });
   }
 });
 app.use('/api/auth', authRateLimiter, authRoutes);
@@ -132,22 +135,14 @@ app.use('/verification', verificationRateLimiter, verificationRoutes);
 app.use('/api/explorer', explorerRoutes);
 app.use('/api/students', studentRoutes);
 
-const escapeHtml = (str: string) =>
-  str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-
 const handleContactInquiry = async (req: express.Request, res: express.Response) => {
   try {
     const raw = req.body || {};
-    const name = typeof raw.name === 'string' ? raw.name.trim() : '';
-    const email = typeof raw.email === 'string' ? raw.email.trim() : '';
+    const name = typeof raw.name === 'string' ? stripHeaderCrLf(raw.name) : '';
+    const email = typeof raw.email === 'string' ? stripHeaderCrLf(raw.email) : '';
     const message = typeof raw.message === 'string' ? raw.message.trim() : '';
-    const institution = typeof raw.institution === 'string' ? raw.institution.trim() : '';
-    const phone = typeof raw.phone === 'string' ? raw.phone.trim() : '';
+    const institution = typeof raw.institution === 'string' ? stripHeaderCrLf(raw.institution) : '';
+    const phone = typeof raw.phone === 'string' ? stripHeaderCrLf(raw.phone) : '';
 
     if (!name || !email || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ success: false, message: 'Valid name, email, and message are required' });
@@ -210,8 +205,8 @@ const handleContactInquiry = async (req: express.Request, res: express.Response)
   }
 };
 
-app.post('/api/contact', handleContactInquiry);
-app.post('/contact', handleContactInquiry);
+app.post('/api/contact', authRateLimiter, handleContactInquiry);
+app.post('/contact', authRateLimiter, handleContactInquiry);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -2,12 +2,12 @@
 
 import { motion } from 'framer-motion';
 import { useSession } from 'next-auth/react';
-import { Hero } from '@/components/hero';
-import { MarketingShell } from '@/components/marketing-shell';
-import { SectionTitle } from '@/components/section-title';
-import { MetricCard } from '@/components/metric-card';
-import { FeatureCard } from '@/components/feature-card';
-import { FAQList } from '@/components/faq-list';
+import { Hero } from '@/components/marketing/hero';
+import { MarketingShell } from '@/components/layout/marketing-shell';
+import { SectionTitle } from '@/components/marketing/section-title';
+import { MetricCard } from '@/components/marketing/metric-card';
+import { FeatureCard } from '@/components/marketing/feature-card';
+import { FAQList } from '@/components/marketing/faq-list';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -33,7 +33,7 @@ const revealVariants = {
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { apiFetch } from '@/lib/api';
+import { apiFetch } from '@/services/api';
 
 export default function HomePage() {
   const router = useRouter();

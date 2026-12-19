@@ -30,7 +30,7 @@ import Institution from '../models/Institution.js';
 import Student from '../models/Student.js';
 import { sendEmail } from '../services/emailService.js';
 import { forgotPassword, login, register } from '../controllers/authController.js';
-import { errorHandler } from '../middlewares/errorHandler.js';
+import { errorHandler } from '../middleware/errorHandler.js';
 import { createMockResponse } from './testUtils.js';
 
 describe('forgotPassword', () => {

@@ -39,10 +39,13 @@ export const createAdminUser = asyncHandler(async (req: Request, res: Response) 
   const existing = await User.findOne({ email: body.email });
   if (existing) throw new ApiError(409, 'Email already registered');
 
+  if (body.institutionId && !Types.ObjectId.isValid(body.institutionId)) {
+    throw new ApiError(400, 'Invalid institutionId format');
+  }
   const password = await bcrypt.hash(body.password, 12);
   const user = await User.create({
     name: body.name,
-    email: body.email,
+    email: body.email.trim().toLowerCase(),
     password,
     role: body.role,
     institution: body.institutionId ? new Types.ObjectId(body.institutionId) : undefined,
@@ -107,14 +110,7 @@ export const getVerificationLogs = asyncHandler(async (req: Request, res: Respon
   return sendSuccess(res, { items: logs, total, page, limit }, 'Verification logs fetched');
 });
 
-const updateSettingsSchema = z
-  .object({
-    platformName: z.string().trim().min(1).max(120).optional(),
-    maintenanceMode: z.boolean().optional(),
-    defaultTheme: z.string().trim().min(1).max(60).optional(),
-    supportEmail: z.string().email().optional(),
-  })
-  .catchall(z.union([z.string(), z.number(), z.boolean(), z.null()]));
+import { updateSettingsSchema } from '../validators/adminValidator.js';
 
 export const updateSettings = asyncHandler(async (req: Request, res: Response) => {
   const validatedSettings = updateSettingsSchema.parse(req.body);

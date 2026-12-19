@@ -3,8 +3,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Settings, X, Shield, Trash2, ShieldCheck, EyeOff, Globe, BellRing, Monitor, SlidersHorizontal, Type, Smartphone, Clock, Key, FileText, Timer, Palette } from 'lucide-react';
-import { fonts, themes, type ThemeName } from '@/lib/themes';
-import { cn } from '@/lib/utils';
+import { fonts, themes, type ThemeName } from '@/utils/themes';
+import { cn } from '@/utils/utils';
 import { useFont } from '@/contexts/font-provider';
 import { useThemeManager } from '@/contexts/theme-provider';
 import { toast } from 'sonner';

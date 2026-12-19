@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
-import { DashboardShell } from '@/components/dashboard-shell';
+import { DashboardShell } from '@/components/layout/dashboard-shell';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -20,8 +20,8 @@ import {
   Sparkles,
   Award
 } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
-import { formatDate } from '@/lib/utils';
+import { apiFetch } from '@/services/api';
+import { formatDate } from '@/utils/utils';
 import type { Certificate } from '@/types';
 import { 
   OfficialDiplomaCanvas, 

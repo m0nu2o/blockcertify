@@ -92,7 +92,7 @@ jest.mock('../services/ipfsService.js', () => ({
   pinJsonToIpfs: jest.fn().mockImplementation(() => Promise.resolve({ cid: 'mock-cid-json', url: 'ipfs://mock-json' })),
 }));
 
-jest.mock('../services/blockchainService.js', () => ({
+jest.mock('../blockchain/blockchainService.js', () => ({
   issueCertificateOnChain: jest.fn().mockImplementation(() =>
     Promise.resolve({
       transactionHash: '0xmocktxhash',
@@ -151,7 +151,7 @@ import {
 import { resolveAuthorizedInstitutionId, assertCertificateAccess } from '../utils/authorization.js';
 import { register, updateSubscription } from '../controllers/authController.js';
 import { createStudent, listStudents } from '../controllers/studentController.js';
-import { getCertificateOnChain, issueCertificateOnChain } from '../services/blockchainService.js';
+import { getCertificateOnChain, issueCertificateOnChain } from '../blockchain/blockchainService.js';
 
 const defaultUser = {
   _id: 'user-default',

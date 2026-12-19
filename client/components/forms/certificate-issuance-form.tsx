@@ -24,8 +24,8 @@ import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { getSubscriptionTier, SubscriptionTier } from '@/lib/subscription';
-import { apiFetch, API_URL } from '@/lib/api';
+import { getSubscriptionTier, SubscriptionTier } from '@/services/subscription';
+import { apiFetch, API_URL } from '@/services/api';
 
 const defaultState = {
   studentName: '',

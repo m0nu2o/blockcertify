@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { ArrowRight, BellRing, Building2, FileCheck2, ShieldCheck } from 'lucide-react';
-import { DashboardShell } from '@/components/dashboard-shell';
+import { DashboardShell } from '@/components/layout/dashboard-shell';
 import { GlassCard } from '@/components/ui/glass-card';
 import {
   DashboardMetricCard,
@@ -16,8 +16,8 @@ import {
 } from '@/components/dashboard/dashboard-primitives';
 import { AnalyticsChart } from '@/components/dashboard/analytics-chart';
 import { Button } from '@/components/ui/button';
-import { apiFetch } from '@/lib/api';
-import { cn, formatDate, formatNumber } from '@/lib/utils';
+import { apiFetch } from '@/services/api';
+import { cn, formatDate, formatNumber } from '@/utils/utils';
 import { toast } from 'sonner';
 import type { Certificate } from '@/types';
 

@@ -1,7 +1,7 @@
 
 import { Router } from 'express';
 import { adminAnalytics, institutionAnalytics, overviewAnalytics, studentAnalytics } from '../controllers/analyticsController.js';
-import { authenticate, authorize } from '../middlewares/auth.js';
+import { authenticate, authorize } from '../middleware/auth.js';
 
 const router = Router();
 

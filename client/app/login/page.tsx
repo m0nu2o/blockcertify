@@ -1,5 +1,5 @@
 
-import { MarketingShell } from '@/components/marketing-shell';
+import { MarketingShell } from '@/components/layout/marketing-shell';
 import { LoginForm } from '@/components/forms/auth-form';
 
 export default function LoginPage() {

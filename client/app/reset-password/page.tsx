@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { MarketingShell } from '@/components/marketing-shell';
+import { MarketingShell } from '@/components/layout/marketing-shell';
 import { ResetPasswordForm } from '@/components/forms/auth-form';
 
 export const metadata = {

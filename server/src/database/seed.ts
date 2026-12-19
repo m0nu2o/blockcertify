@@ -2,13 +2,13 @@
 import bcrypt from 'bcryptjs';
 import PDFDocument from 'pdfkit';
 import { PassThrough } from 'stream';
-import { connectDatabase } from './config/db.js';
-import User from './models/User.js';
-import Institution from './models/Institution.js';
-import Student from './models/Student.js';
-import Certificate from './models/Certificate.js';
-import Setting from './models/Setting.js';
-import { issueCertificate } from './services/certificateService.js';
+import { connectDatabase } from './connection.js';
+import User from '../models/User.js';
+import Institution from '../models/Institution.js';
+import Student from '../models/Student.js';
+import Certificate from '../models/Certificate.js';
+import Setting from '../models/Setting.js';
+import { issueCertificate } from '../services/certificateService.js';
 
 const buildSampleCertificatePdf = async () => {
   const doc = new PDFDocument({ size: 'A4', margin: 50 });

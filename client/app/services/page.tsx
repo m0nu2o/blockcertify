@@ -1,7 +1,7 @@
 
-import { MarketingShell } from '@/components/marketing-shell';
+import { MarketingShell } from '@/components/layout/marketing-shell';
 import { GlassCard } from '@/components/ui/glass-card';
-import { SectionTitle } from '@/components/section-title';
+import { SectionTitle } from '@/components/marketing/section-title';
 
 export default function ServicesPage() {
   const services = [

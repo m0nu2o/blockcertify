@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { ThemeName } from '@/lib/themes';
+import { ThemeName } from '@/utils/themes';
 
 interface ThemeContextValue {
   theme: ThemeName;

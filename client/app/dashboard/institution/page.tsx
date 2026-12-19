@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Activity, Building2, ChevronRight, Copy, Check, GraduationCap, ShieldCheck, ShieldOff, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
-import { DashboardShell } from '@/components/dashboard-shell';
+import { DashboardShell } from '@/components/layout/dashboard-shell';
 import { CertificateIssuanceForm } from '@/components/forms/certificate-issuance-form';
 import { BulkCertificateUploadForm } from '@/components/forms/bulk-certificate-upload-form';
 import {
@@ -19,8 +19,8 @@ import {
 } from '@/components/dashboard/dashboard-primitives';
 import { CertificateDetailModal } from '@/components/dashboard/certificate-detail-modal';
 import { Button } from '@/components/ui/button';
-import { apiFetch, API_URL } from '@/lib/api';
-import { formatDate, formatNumber, cn } from '@/lib/utils';
+import { apiFetch, API_URL } from '@/services/api';
+import { formatDate, formatNumber, cn } from '@/utils/utils';
 import type { Certificate } from '@/types';
 
 type ApiResponse<T> = { success: boolean; message: string; data: T };

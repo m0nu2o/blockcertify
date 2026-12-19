@@ -1,5 +1,5 @@
 
-import { MarketingShell } from '@/components/marketing-shell';
+import { MarketingShell } from '@/components/layout/marketing-shell';
 import { ContactForm } from '@/components/forms/contact-form';
 import { GlassCard } from '@/components/ui/glass-card';
 

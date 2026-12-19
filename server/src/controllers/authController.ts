@@ -12,17 +12,9 @@ import { createAuditLog } from '../services/auditService.js';
 import { randomToken, sha256 } from '../utils/hash.js';
 import { sendEmail } from '../services/emailService.js';
 import { ApiError } from '../utils/ApiError.js';
+import { escapeHtml, stripHeaderCrLf } from '../utils/sanitize.js';
+import { loginSchema, publicRegisterSchema } from '../validators/authValidator.js';
 
-const publicRegisterSchema = z.object({
-  name: z.string().trim().min(2, 'Name must be at least 2 characters'),
-  email: z.string().trim().toLowerCase().email('Invalid email address'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
-  role: z.enum(['institution', 'student']),
-  institutionName: z.string().trim().optional(),
-  studentId: z.string().trim().optional(),
-});
-
-const loginSchema = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(8) });
 const FORGOT_PASSWORD_MESSAGE = 'If that email exists, a reset link has been sent.';
 
 export const register = asyncHandler(async (req: Request, res: Response) => {
@@ -188,7 +180,7 @@ export const me = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const forgotPassword = asyncHandler(async (req: Request, res: Response) => {
-  const email = z.string().email().parse(req.body.email);
+  const email = z.string().trim().toLowerCase().email().parse(req.body.email);
   const user = await User.findOne({ email });
 
   if (user && user.isActive !== false) {
@@ -197,11 +189,12 @@ export const forgotPassword = asyncHandler(async (req: Request, res: Response) =
     user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000);
     await user.save();
 
-    const resetLink = `${process.env.CLIENT_URL || 'http://localhost:3000'}/reset-password?token=${rawToken}&email=${encodeURIComponent(email)}`;
+    const resetLink = `${process.env.CLIENT_URL || 'http://localhost:3000'}/reset-password?token=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(email)}`;
+    const safeLink = escapeHtml(resetLink);
     await sendEmail({
-      to: email,
+      to: stripHeaderCrLf(email),
       subject: 'Reset your BlockCertify password',
-      html: `<p>Use the following secure link to reset your password:</p><p><a href="${resetLink}">${resetLink}</a></p>`,
+      html: `<p>Use the following secure link to reset your password:</p><p><a href="${safeLink}">${safeLink}</a></p>`,
     });
 
     await createAuditLog({
@@ -219,8 +212,8 @@ export const forgotPassword = asyncHandler(async (req: Request, res: Response) =
 
 const resetPasswordSchema = z
   .object({
-    token: z.string().min(10, 'Reset token is required'),
-    email: z.string().email('Valid email is required'),
+    token: z.string().trim().min(10, 'Reset token is required'),
+    email: z.string().trim().toLowerCase().email('Valid email is required'),
     password: z.string().min(8, 'Password must be at least 8 characters long'),
     confirmPassword: z.string().optional(),
   })
