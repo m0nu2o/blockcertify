@@ -4,8 +4,24 @@ export default {
     url.hostname = "blockcertify.7973monugoswami.workers.dev";
     url.port = "";
 
-    const headers = new Headers(request.headers);
-    headers.delete("host");
+    const headers = new Headers();
+    const skipHeaders = new Set([
+      "host",
+      "connection",
+      "keep-alive",
+      "transfer-encoding",
+      "content-length",
+      "cdn-loop",
+      "x-real-ip",
+      "x-forwarded-for",
+      "x-forwarded-host",
+      "x-forwarded-proto",
+    ]);
+    for (const [key, value] of request.headers.entries()) {
+      const lower = key.toLowerCase();
+      if (skipHeaders.has(lower) || lower.startsWith("cf-")) continue;
+      headers.set(key, value);
+    }
     headers.set("X-Forwarded-Host", "blockcertify.pages.dev");
     headers.set("X-Forwarded-Proto", "https");
 
