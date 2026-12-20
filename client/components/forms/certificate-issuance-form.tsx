@@ -67,6 +67,8 @@ export function CertificateIssuanceForm({ onCompleted }: { onCompleted?: () => v
   const [searchingStudents, setSearchingStudents] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<StudentRecord | null>(null);
   const [liveStatus, setLiveStatus] = useState<string | undefined>(session?.user?.institutionStatus);
+  const [adminInstitutions, setAdminInstitutions] = useState<Array<{ _id: string; name: string; status?: string }>>([]);
+  const [loadingInstitutions, setLoadingInstitutions] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const accessToken = session?.user?.accessToken;
@@ -115,13 +117,34 @@ export function CertificateIssuanceForm({ onCompleted }: { onCompleted?: () => v
     }
 
     if (session?.user) {
-      const instId = session.user.institutionId || (session.user.role === 'admin' ? 'inst-system-admin' : '');
-      const instName = session.user.name || 'System Admin';
-      setValues((current) => ({
-        ...current,
-        institutionId: current.institutionId || instId,
-        institutionName: current.institutionName || instName,
-      }));
+      if (session.user.role === 'institution') {
+        setValues((current) => ({
+          ...current,
+          institutionId: current.institutionId || session.user.institutionId || '',
+          institutionName: current.institutionName || session.user.name || '',
+        }));
+      }
+    }
+
+    if (accessToken && userRole === 'admin') {
+      setLoadingInstitutions(true);
+      apiFetch<{ data?: { items?: Array<{ _id: string; name: string; status?: string }> } }>('/admin/institutions?limit=50', {
+        token: accessToken,
+      })
+        .then((res) => {
+          const all = res?.data?.items || [];
+          const approved = all.filter((inst) => inst.status === 'approved');
+          setAdminInstitutions(approved);
+          if (approved.length > 0) {
+            setValues((current) => ({
+              ...current,
+              institutionId: approved.some((i) => i._id === current.institutionId) ? current.institutionId : approved[0]._id,
+              institutionName: approved.some((i) => i._id === current.institutionId) ? current.institutionName : approved[0].name,
+            }));
+          }
+        })
+        .catch(() => setAdminInstitutions([]))
+        .finally(() => setLoadingInstitutions(false));
     }
 
     if (accessToken) {
@@ -145,7 +168,7 @@ export function CertificateIssuanceForm({ onCompleted }: { onCompleted?: () => v
         })
         .catch(() => {});
     }
-  }, [session?.user, accessToken, update]);
+  }, [session?.user, accessToken, update, userRole]);
 
   const loadCertificateCount = useCallback(() => {
     if (!accessToken) return;
@@ -258,9 +281,11 @@ export function CertificateIssuanceForm({ onCompleted }: { onCompleted?: () => v
       return;
     }
     const required: (keyof typeof defaultState)[] = ['studentName', 'studentId', 'email', 'degree', 'course', 'department'];
-    if (userRole !== 'institution') {
-      if (!values.institutionId) values.institutionId = 'inst-system-admin';
-      if (!values.institutionName) values.institutionName = session?.user?.name || 'System Admin';
+    if (userRole === 'admin') {
+      if (!values.institutionId || !values.institutionName) {
+        toast.error('Please select an approved issuing institution first.');
+        return;
+      }
       required.push('institutionId', 'institutionName');
     }
     for (const field of required) {
@@ -508,6 +533,41 @@ export function CertificateIssuanceForm({ onCompleted }: { onCompleted?: () => v
         </div>
 
         <fieldset disabled={isUnapprovedInstitution || isLimitReached || userRole === 'student'} className="contents">
+
+          {userRole === 'admin' && (
+            <div className="md:col-span-2 space-y-1.5">
+              <label htmlFor="admin-institution-select" className="text-xs font-semibold text-foreground/90 block">
+                Issuing Institution <span className="text-danger">*</span>
+              </label>
+              <select
+                id="admin-institution-select"
+                required
+                value={values.institutionId}
+                onChange={(e) => {
+                  const chosen = adminInstitutions.find((inst) => inst._id === e.target.value);
+                  setValues((curr) => ({
+                    ...curr,
+                    institutionId: chosen?._id || '',
+                    institutionName: chosen?.name || '',
+                  }));
+                }}
+                disabled={loadingInstitutions || adminInstitutions.length === 0}
+                className="h-10 w-full rounded-xl border border-border/20 bg-card/80 px-3 text-sm text-foreground outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20"
+              >
+                {loadingInstitutions ? (
+                  <option value="">Loading approved institutions...</option>
+                ) : adminInstitutions.length === 0 ? (
+                  <option value="">No approved institutions found</option>
+                ) : (
+                  adminInstitutions.map((inst) => (
+                    <option key={inst._id} value={inst._id} className="bg-card text-foreground">
+                      {inst.name}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+          )}
 
           {/* Row 1: Student Name & Student ID */}
           <div className="space-y-1.5">

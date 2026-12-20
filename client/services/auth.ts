@@ -58,7 +58,7 @@ export const authOptions: NextAuthOptions = {
 
         const attemptLogin = async (): Promise<Response> => {
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 25000);
+          const timeoutId = setTimeout(() => controller.abort(), 45000);
           try {
             return await fetch(`${API_URL}/auth/login`, {
               method: 'POST',
@@ -73,14 +73,23 @@ export const authOptions: NextAuthOptions = {
 
         let response: Response;
         try {
-          response = await attemptLogin();
+          try {
+            response = await attemptLogin();
+          } catch (firstErr) {
+            if (firstErr instanceof Error && (firstErr.name === 'AbortError' || firstErr.name === 'TypeError')) {
+              await new Promise((r) => setTimeout(r, 1500));
+              response = await attemptLogin();
+            } else {
+              throw firstErr;
+            }
+          }
           if ([502, 503, 504].includes(response.status)) {
-            await new Promise((r) => setTimeout(r, 1200));
+            await new Promise((r) => setTimeout(r, 1500));
             response = await attemptLogin();
           }
         } catch (err) {
           if (err instanceof Error && err.name === 'AbortError') {
-            throw new Error('Authentication server timed out. Please try again.');
+            throw new Error('Authentication server is waking up and took too long. Please try again in a few seconds.');
           }
           throw new Error('Unable to reach authentication server. Please try again later.');
         }

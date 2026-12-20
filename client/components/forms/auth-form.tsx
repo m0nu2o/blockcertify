@@ -12,7 +12,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { GlassCard } from '@/components/ui/glass-card';
-import { apiFetch } from '@/services/api';
+import { apiFetch, API_URL } from '@/services/api';
 
 const loginSchema = z.object({
   email: z.string().trim().email('Please enter a valid email address'),
@@ -43,6 +43,11 @@ export function LoginForm() {
       router.replace('/dashboard');
     }
   }, [status, router]);
+
+  useEffect(() => {
+    // Warm up sleeping backend (e.g. Render free tier) while user enters credentials
+    fetch(`${API_URL}/health`, { method: 'GET' }).catch(() => {});
+  }, []);
   const form = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
   const { errors } = form.formState;
 
